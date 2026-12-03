@@ -1,2 +1,2 @@
-# Documento de contexto local para Claude (no se versiona)
-docs/
+# Credenciales locales de la base de datos (nunca se versionan)
+.env
