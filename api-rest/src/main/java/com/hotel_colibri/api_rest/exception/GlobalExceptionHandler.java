@@ -54,7 +54,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             "Client.PagoRechazado", HttpStatus.UNPROCESSABLE_CONTENT,
             "Client.TokenInvalido", HttpStatus.UNPROCESSABLE_CONTENT,
             "Client.PagoDuplicado", HttpStatus.CONFLICT,
-            "Client.FacturaDuplicada", HttpStatus.CONFLICT);
+            "Client.FacturaDuplicada", HttpStatus.CONFLICT,
+            "Client.PagoYaReembolsado", HttpStatus.CONFLICT,
+            "Client.PagoNoFacturable", HttpStatus.CONFLICT);
+            // Client.PagoInexistente no se mapea a proposito: la API solo envia folios que ella guardo,
+            // asi que si Pagos no lo reconoce es una inconsistencia del servicio externo -> 502.
 
     private static final Map<String, String> TITULO_POR_FAULT = Map.of(
             "Client.MonedaNoSoportada", "Moneda no soportada",
@@ -63,7 +67,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             "Client.PagoRechazado", "Pago rechazado",
             "Client.TokenInvalido", "Tarjeta inválida",
             "Client.PagoDuplicado", "Pago duplicado",
-            "Client.FacturaDuplicada", "Factura duplicada");
+            "Client.FacturaDuplicada", "Factura duplicada",
+            "Client.PagoYaReembolsado", "Pago ya reembolsado",
+            "Client.PagoNoFacturable", "Pago no facturable");
 
     // ------------------------------------------------------------------ negocio
 
