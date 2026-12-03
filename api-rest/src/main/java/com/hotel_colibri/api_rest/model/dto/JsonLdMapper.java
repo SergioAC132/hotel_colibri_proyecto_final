@@ -48,7 +48,11 @@ public final class JsonLdMapper {
                 new ReservaResponse.Habitacion("HotelRoom", ha.getNumero(), nombreHabitacion(ha)),
                 dinero(r.getTotalMxn()),
                 MXN,
-                r.getEstado().name());
+                r.getEstado().name(),
+                r.getFolioPago(),
+                r.getMonedaPago(),
+                dinero(r.getMontoPagado()),
+                r.getFolioFactura());
     }
 
     public static CotizacionResponse cotizacion(Reserva r, BigDecimal precio, String moneda) {

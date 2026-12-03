@@ -1,7 +1,9 @@
 package com.hotel_colibri.api_rest.service;
 
 import com.hotel_colibri.api_rest.model.dto.CotizacionResponse;
+import com.hotel_colibri.api_rest.model.dto.FacturaRequest;
 import com.hotel_colibri.api_rest.model.dto.JsonLdMapper;
+import com.hotel_colibri.api_rest.model.dto.PagoRequest;
 import com.hotel_colibri.api_rest.model.dto.ReservaRequest;
 import com.hotel_colibri.api_rest.model.dto.ReservaResponse;
 import com.hotel_colibri.api_rest.model.entity.EstadoReserva;
@@ -11,12 +13,15 @@ import com.hotel_colibri.api_rest.model.entity.Reserva;
 import com.hotel_colibri.api_rest.exception.CapacidadExcedidaException;
 import com.hotel_colibri.api_rest.exception.FechasInvalidasException;
 import com.hotel_colibri.api_rest.exception.HabitacionInactivaException;
+import com.hotel_colibri.api_rest.exception.RecursoDuplicadoException;
 import com.hotel_colibri.api_rest.exception.RecursoNoEncontradoException;
+import com.hotel_colibri.api_rest.exception.TransicionEstadoInvalidaException;
 import com.hotel_colibri.api_rest.exception.TraslapeReservaException;
 import com.hotel_colibri.api_rest.repository.HabitacionRepository;
 import com.hotel_colibri.api_rest.repository.HuespedRepository;
 import com.hotel_colibri.api_rest.repository.ReservaRepository;
 import com.hotel_colibri.api_rest.soap.DivisasClient;
+import com.hotel_colibri.api_rest.soap.PagosClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,14 +40,16 @@ public class ReservaService {
     private final HabitacionRepository habitaciones;
     private final HuespedRepository huespedes;
     private final DivisasClient divisas;
+    private final PagosClient pagos;
     private final Clock reloj;
 
     public ReservaService(ReservaRepository reservas, HabitacionRepository habitaciones,
-                          HuespedRepository huespedes, DivisasClient divisas, Clock reloj) {
+                          HuespedRepository huespedes, DivisasClient divisas, PagosClient pagos, Clock reloj) {
         this.reservas = reservas;
         this.habitaciones = habitaciones;
         this.huespedes = huespedes;
         this.divisas = divisas;
+        this.pagos = pagos;
         this.reloj = reloj;
     }
 
@@ -119,6 +126,82 @@ public class ReservaService {
                 ? r.getTotalMxn()
                 : divisas.convertir(r.getTotalMxn(), JsonLdMapper.MXN, destino);
         return JsonLdMapper.cotizacion(r, precio, destino);
+    }
+
+    // ------------------------------------------------ ciclo de vida (seccion 6.3)
+
+    /**
+     * Composicion de servicios (6.4): 1) la reserva debe estar PENDIENTE; 2) si la moneda no es MXN se
+     * convierte el total con Divisas.convertir; 3) se cobra con Pagos.autorizarPago usando RES-{id};
+     * 4) se guardan folio, moneda y monto pagados y la reserva pasa a CONFIRMADA.
+     * Si cualquier paso falla se lanza la excepcion, la transaccion hace rollback y la reserva sigue PENDIENTE.
+     */
+    @Transactional
+    public ReservaResponse pagar(Long id, PagoRequest req) {
+        Reserva r = buscar(id);
+        exigirEstado(r, "pagar", EstadoReserva.PENDIENTE);
+        String moneda = req.moneda().trim().toUpperCase(Locale.ROOT);
+        BigDecimal monto = JsonLdMapper.MXN.equals(moneda)
+                ? r.getTotalMxn()
+                : divisas.convertir(r.getTotalMxn(), JsonLdMapper.MXN, moneda);
+        String folio = pagos.autorizarPago(JsonLdMapper.folioReserva(r), monto, moneda, req.tokenTarjeta().trim());
+        r.setFolioPago(folio);
+        r.setMonedaPago(moneda);
+        r.setMontoPagado(monto);
+        r.setEstado(EstadoReserva.CONFIRMADA);
+        return JsonLdMapper.reserva(r);
+    }
+
+    /** Regla 8: solo se factura una reserva pagada (CONFIRMADA, EN_CURSO o FINALIZADA) y una sola vez. */
+    @Transactional
+    public ReservaResponse facturar(Long id, FacturaRequest req) {
+        Reserva r = buscar(id);
+        exigirEstado(r, "facturar", EstadoReserva.CONFIRMADA, EstadoReserva.EN_CURSO, EstadoReserva.FINALIZADA);
+        if (r.getFolioFactura() != null) {
+            throw new RecursoDuplicadoException("La reserva " + JsonLdMapper.folioReserva(r)
+                    + " ya tiene la factura " + r.getFolioFactura() + ".");
+        }
+        String folioFactura = pagos.emitirFactura(r.getFolioPago(), req.rfc().trim(), req.razonSocial().trim());
+        r.setFolioFactura(folioFactura);
+        return JsonLdMapper.reserva(r);
+    }
+
+    /** Regla 9: al cancelar una reserva CONFIRMADA se reembolsa el pago; una PENDIENTE solo se cancela. */
+    @Transactional
+    public ReservaResponse cancelar(Long id) {
+        Reserva r = buscar(id);
+        exigirEstado(r, "cancelar", EstadoReserva.PENDIENTE, EstadoReserva.CONFIRMADA);
+        if (r.getEstado() == EstadoReserva.CONFIRMADA) {
+            pagos.reembolsarPago(r.getFolioPago());
+        }
+        r.setEstado(EstadoReserva.CANCELADA);
+        return JsonLdMapper.reserva(r);
+    }
+
+    /** Check-in: CONFIRMADA -> EN_CURSO. */
+    @Transactional
+    public ReservaResponse registrarLlegada(Long id) {
+        Reserva r = buscar(id);
+        exigirEstado(r, "registrar la llegada de", EstadoReserva.CONFIRMADA);
+        r.setEstado(EstadoReserva.EN_CURSO);
+        return JsonLdMapper.reserva(r);
+    }
+
+    /** Check-out: EN_CURSO -> FINALIZADA. */
+    @Transactional
+    public ReservaResponse registrarSalida(Long id) {
+        Reserva r = buscar(id);
+        exigirEstado(r, "registrar la salida de", EstadoReserva.EN_CURSO);
+        r.setEstado(EstadoReserva.FINALIZADA);
+        return JsonLdMapper.reserva(r);
+    }
+
+    /** Cualquier transicion fuera del ciclo de vida se rechaza con 409. */
+    private void exigirEstado(Reserva r, String accion, EstadoReserva... permitidos) {
+        if (!List.of(permitidos).contains(r.getEstado())) {
+            throw new TransicionEstadoInvalidaException("No se puede " + accion + " la reserva "
+                    + JsonLdMapper.folioReserva(r) + " porque está " + r.getEstado() + ".");
+        }
     }
 
     private Reserva buscar(Long id) {

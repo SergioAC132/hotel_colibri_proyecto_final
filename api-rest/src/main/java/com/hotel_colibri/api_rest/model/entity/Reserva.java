@@ -59,7 +59,7 @@ public class Reserva {
     @Column(name = "total_mxn", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalMxn;
 
-    // ---- Datos de pago y facturacion (se llenan en la siguiente etapa) ----
+    // ---- Datos de pago y facturacion (los llenan pagar y facturar en ReservaService) ----
 
     @Column(name = "folio_pago", length = 20)
     private String folioPago;
