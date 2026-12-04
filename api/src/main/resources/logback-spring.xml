@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logs de la API REST:
+    - consola (formato por defecto de Spring Boot)
+    - api/logs/api-rest.log           : log propio del servicio (rota a los 10MB, guarda 7)
+    - logs/hotel_colibri.log          : log global compartido con los servicios SOAP
+  HOTEL_ROOT (raiz del proyecto) lo calcula ApiRestApplication al arrancar.
+-->
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+    <property name="ROOT_DIR" value="${HOTEL_ROOT:-..}"/>
+    <property name="PATRON_ARCHIVO"
+              value="%d{&quot;yyyy-MM-dd HH:mm:ss,SSS&quot;} [api-rest] %-5level %logger{0} - %msg%n"/>
+
+    <appender name="SERVICIO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${ROOT_DIR}/api/logs/api-rest.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${ROOT_DIR}/api/logs/api-rest.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${PATRON_ARCHIVO}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Sin rotacion: el archivo lo comparten varios procesos y en Windows no se puede renombrar mientras otro lo tiene abierto -->
+    <appender name="GLOBAL" class="ch.qos.logback.core.FileAppender">
+        <file>${ROOT_DIR}/logs/hotel_colibri.log</file>
+        <append>true</append>
+        <encoder>
+            <pattern>${PATRON_ARCHIVO}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="SERVICIO"/>
+        <appender-ref ref="GLOBAL"/>
+    </root>
+</configuration>

@@ -1,0 +1,5 @@
+# Los scripts de shell deben conservar finales de linea LF para funcionar en macOS/Linux
+*.sh text eol=lf
+# Los scripts de PowerShell y .cmd usan CRLF en Windows
+*.ps1 text eol=crlf
+*.cmd text eol=crlf

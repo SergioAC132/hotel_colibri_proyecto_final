@@ -1,2 +1,6 @@
 # Credenciales locales de la base de datos (nunca se versionan)
 .env
+
+# Archivos de log
+logs/
+*.log

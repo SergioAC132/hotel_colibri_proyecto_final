@@ -23,16 +23,21 @@ API REST del hotel  :8080   Java 21 · Spring Boot · MySQL
 ## Estructura del repositorio
 
 ```
-├── soap/                     servicios SOAP en Python
+hotel-colibri/
+├── soap/                                    servicios SOAP en Python
 │   ├── divisas_service.py
 │   ├── pagos_service.py
 │   ├── requirements.txt
-│   └── ejemplos/             un sobre SOAP por caso, incluidos los Faults
-├── api-rest/                 proyecto Spring Boot
-│   └── src/main/resources/wsdl/   divisas.wsdl y pagos.wsdl
+│   └── ejemplos/                            un sobre SOAP por caso, incluidos los Faults
+├── api/                                     proyecto Spring Boot (sin la carpeta target/)
+│   └── src/main/resources/wsdl/             divisas.wsdl y pagos.wsdl
 ├── docs/
-│   └── hotel-colibri.postman_collection.json
-├── .env.example              plantilla de credenciales de MySQL
+│   ├── arquitectura_y_diseno.pdf            documento de arquitectura y diseño
+│   ├── hotel-colibri.postman_collection.json
+│   └── evidencias/                          capturas de Postman de los 18 casos
+├── iniciar.ps1                              arranca los tres servicios en Windows (pide credenciales)
+├── iniciar.sh                               arranca los tres servicios en macOS (pide credenciales)
+├── .env.example                             plantilla opcional de credenciales (solo VS Code)
 └── README.md
 ```
 
@@ -50,22 +55,56 @@ API REST del hotel  :8080   Java 21 · Spring Boot · MySQL
 ## Base de datos
 
 1. Tener MySQL en marcha en `localhost:3306`.
-2. Copiar `.env.example` como `.env` en la raíz del proyecto y poner el usuario y la contraseña
-   de MySQL:
-   ```
-   DB_USERNAME=root
-   DB_PASSWORD=tu_contrasena
-   ```
-   El `.env` está en el `.gitignore`: las credenciales nunca se suben al repositorio.
-3. No hay que crear nada más. La base `hotel_colibri` se crea sola al arrancar la API
+2. No hay que crear nada más. La base `hotel_colibri` se crea sola al arrancar la API
    (`createDatabaseIfNotExist=true`), las tablas las genera JPA y al arrancar se cargan las
    habitaciones 101 (SENCILLA), 102 (DOBLE) y 201 (SUITE) y la huésped Ana Torres.
 
+Las credenciales de MySQL nunca se guardan en el repositorio: `application.properties` solo
+contiene los marcadores `${DB_USERNAME}` y `${DB_PASSWORD}`, que la API toma de variables de
+entorno al arrancar.
+
 ## Cómo arrancar los tres servicios
 
-Cada servicio va en su propia terminal. Primero los SOAP y después la API.
+### Opción 1: script de arranque (recomendada)
 
-### 1. Servicios SOAP
+Desde la raíz del proyecto:
+
+| Sistema | Comando |
+|---|---|
+| Windows (PowerShell) | `powershell -ExecutionPolicy Bypass -File .\iniciar.ps1` |
+| macOS (Terminal) | `bash iniciar.sh` |
+
+El script:
+
+1. pide el usuario (por omisión `root`) y la contraseña de MySQL; la contraseña no se muestra
+   al escribirla y no se guarda en el proyecto;
+2. la primera vez crea el entorno virtual de Python 3.11 en `soap/.venv` e instala
+   `soap/requirements.txt` (en macOS necesita `python3.11`: `brew install python@3.11`);
+3. abre tres ventanas: **Divisas** (8001), **Pagos** (8002) y **API** (8080). La API recibe
+   las credenciales como variables de entorno.
+
+Si `DB_USERNAME` y `DB_PASSWORD` ya están definidas en la sesión, el script las usa sin
+preguntar:
+
+```powershell
+# Windows
+$env:DB_USERNAME="root"; $env:DB_PASSWORD="tu_contrasena"
+powershell -ExecutionPolicy Bypass -File .\iniciar.ps1
+```
+
+```bash
+# macOS
+DB_USERNAME=root DB_PASSWORD=tu_contrasena bash iniciar.sh
+```
+
+En macOS, la primera vez el sistema pide permiso para que la terminal controle Terminal.app;
+hay que aceptarlo para que se abran las ventanas.
+
+Para detener un servicio, cerrar su ventana o presionar `Ctrl+C` en ella.
+
+### Opción 2: arranque manual
+
+Cada servicio va en su propia terminal. Primero los SOAP y después la API.
 
 La primera vez, crear el entorno virtual e instalar las dependencias:
 
@@ -87,31 +126,27 @@ cd soap
 .venv\Scripts\python.exe pagos_service.py     # http://localhost:8002/?wsdl
 ```
 
-> **Nota:** si el servicio arrancó bien, la terminal se queda sin regresar al prompt y muestra
-> `Servicio Divisas escuchando en http://127.0.0.1:8001` (o `Servicio Pagos ... 8002`). Esa
-> terminal no se cierra ni se usa para otra cosa mientras se hacen las pruebas. Para comprobar
-> que están arriba, abrir `http://localhost:8001/?wsdl` y `http://localhost:8002/?wsdl` en el
-> navegador: cada uno debe mostrar un XML. Si la API responde
-> `503 El servicio de divisas no está disponible`, es que el servicio de divisas no está
-> corriendo.
-
-Más detalles en [soap/README.md](soap/README.md).
-
-### 2. API REST
-
-**Desde VS Code:** *Run and Debug → Spring Boot-ApiRestApplication<api-rest>*. Esta
-configuración (`.vscode/launch.json`) lee las credenciales del `.env`.
-
-**Desde la terminal (PowerShell):**
-
 ```powershell
-cd api-rest
+cd api
 $env:DB_USERNAME="root"; $env:DB_PASSWORD="tu_contrasena"
-.\mvnw.cmd spring-boot:run
+.\mvnw.cmd spring-boot:run                    # http://localhost:8080
 ```
 
+Más detalles de los servicios SOAP en [soap/README.md](soap/README.md).
+
+> **Nota:** si un servicio SOAP arrancó bien, su terminal se queda sin regresar al prompt y
+> muestra `Servicio Divisas escuchando en http://127.0.0.1:8001` (o `Servicio Pagos ... 8002`).
+> Para comprobar que están arriba, abrir `http://localhost:8001/?wsdl` y
+> `http://localhost:8002/?wsdl` en el navegador: cada uno debe mostrar un XML. Si la API
+> responde `503 El servicio de divisas no está disponible`, es que el servicio de divisas no
+> está corriendo.
+
+**Desde VS Code (opcional):** *Run and Debug → Spring Boot-ApiRestApplication<api-rest>*
+arranca solo la API y lee las credenciales de un archivo `.env` en la raíz (ver
+`.env.example`; está en el `.gitignore`).
+
 La API queda en `http://localhost:8080`. Al compilar, Maven genera los clientes SOAP con
-wsimport a partir de los WSDL de `api-rest/src/main/resources/wsdl/`.
+wsimport a partir de los WSDL de `api/src/main/resources/wsdl/`.
 
 ## Cómo probar
 
@@ -133,7 +168,7 @@ wsimport a partir de los WSDL de `api-rest/src/main/resources/wsdl/`.
 
 | Capacidad | Método y URI |
 |---|---|
-| Habitaciones | `POST` / `GET /api/v1/habitaciones` (`?activa=`) · `GET` / `PUT` / `DELETE /api/v1/habitaciones/{id}` (`DELETE` desactiva) |
+| Habitaciones | `POST` / `GET /api/v1/habitaciones` (`?activa=`) · `GET` / `PUT` / `DELETE /api/v1/habitaciones/{numero}` (`DELETE` desactiva) |
 | Habitaciones disponibles | `GET /api/v1/habitaciones/disponibles?entrada=&salida=&huespedes=` |
 | Huéspedes | `POST` / `GET /api/v1/huespedes` · `GET` / `PUT /api/v1/huespedes/{id}` |
 | Reservas | `POST` / `GET /api/v1/reservas` (`?estado=&huespedId=`) · `GET /api/v1/reservas/{id}` |
@@ -153,5 +188,4 @@ Durante el desarrollo de este proyecto usamos herramientas de IA generativa como
 
 | Herramienta | Para qué se usó |
 |---|---|
-| **Claude Code** (Anthropic) | Generar el código a partir de esas instrucciones: servicios SOAP en Python con spyne (`soap/`), entidades JPA, repositorios, servicios, controladores, manejo de errores con ProblemDetail, cliente SOAP con wsimport y la colección de Postman. |
-| **Claude Code** (Anthropic) | En la etapa final: ejecutar los 18 casos de prueba de punta a punta, completar la colección de Postman con los casos del ciclo de vida y sus respuestas de ejemplo, y redactar este README. |
+| **Claude Code** (Anthropic) | Generar el código a partir del enunciado del proyecto y de las decisiones de diseño del equipo: servicios SOAP en Python con spyne (`soap/`), entidades JPA, repositorios, servicios, controladores, manejo de errores con ProblemDetail, cliente SOAP con wsimport, la colección de Postman, ejecutar los 18 casos de prueba de punta a punta, completar la colección de Postman con los casos del ciclo de vida y sus respuestas de ejemplo, y redactar este README.

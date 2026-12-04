@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.RoundingMode;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -20,9 +21,11 @@ import java.util.List;
 public class HabitacionService {
 
     private final HabitacionRepository habitaciones;
+    private final Clock reloj;
 
-    public HabitacionService(HabitacionRepository habitaciones) {
+    public HabitacionService(HabitacionRepository habitaciones, Clock reloj) {
         this.habitaciones = habitaciones;
+        this.reloj = reloj;
     }
 
     @Transactional
@@ -46,13 +49,13 @@ public class HabitacionService {
     }
 
     @Transactional(readOnly = true)
-    public HabitacionResponse obtener(Long id) {
-        return JsonLdMapper.habitacion(buscar(id));
+    public HabitacionResponse obtener(String numero) {
+        return JsonLdMapper.habitacion(buscar(numero));
     }
 
     @Transactional
-    public HabitacionResponse actualizar(Long id, HabitacionUpdateRequest req) {
-        Habitacion h = buscar(id);
+    public HabitacionResponse actualizar(String numero, HabitacionUpdateRequest req) {
+        Habitacion h = buscar(numero);
         h.setTipo(req.tipo());
         h.setCapacidad(req.capacidad());
         h.setPrecioNoche(req.precioNoche().setScale(2, RoundingMode.HALF_UP));
@@ -62,8 +65,8 @@ public class HabitacionService {
 
     /** Baja logica: la habitacion nunca se borra fisicamente. */
     @Transactional
-    public void darDeBaja(Long id) {
-        buscar(id).setActiva(false);
+    public void darDeBaja(String numero) {
+        buscar(numero).setActiva(false);
     }
 
     @Transactional(readOnly = true)
@@ -71,12 +74,16 @@ public class HabitacionService {
         if (!salida.isAfter(entrada)) {
             throw new FechasInvalidasException("La fecha de salida debe ser posterior a la fecha de entrada.");
         }
+        if (entrada.isBefore(LocalDate.now(reloj))) {
+            throw new FechasInvalidasException("La fecha de entrada no puede estar en el pasado.");
+        }
         return habitaciones.buscarDisponibles(entrada, salida, huespedes).stream()
                 .map(JsonLdMapper::habitacion).toList();
     }
 
-    private Habitacion buscar(Long id) {
-        return habitaciones.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("No existe la habitación con id " + id + "."));
+    private Habitacion buscar(String numero) {
+        String n = numero.trim();
+        return habitaciones.findByNumero(n)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe la habitación " + n + "."));
     }
 }

@@ -14,7 +14,7 @@
       "value": "1"
     },
     {
-      "key": "habitacionId",
+      "key": "habitacionNumero",
       "value": ""
     },
     {
@@ -86,7 +86,7 @@
                   "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
                   "const loc = pm.response.headers.get(\"Location\");",
                   "pm.test(\"Location presente\", () => pm.expect(loc).to.match(/\\/\\d+$/));",
-                  "if (loc) { pm.collectionVariables.set(\"habitacionId\", loc.split(\"/\").pop()); }"
+                  "if (loc) { pm.collectionVariables.set(\"habitacionNumero\", loc.split(\"/\").pop()); }"
                 ]
               }
             }
@@ -225,7 +225,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/habitaciones/{{habitacionId}}",
+              "raw": "{{baseUrl}}/api/v1/habitaciones/{{habitacionNumero}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -233,7 +233,7 @@
                 "api",
                 "v1",
                 "habitaciones",
-                "{{habitacionId}}"
+                "{{habitacionNumero}}"
               ]
             }
           },
@@ -300,7 +300,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/habitaciones/{{habitacionId}}",
+              "raw": "{{baseUrl}}/api/v1/habitaciones/{{habitacionNumero}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -308,7 +308,7 @@
                 "api",
                 "v1",
                 "habitaciones",
-                "{{habitacionId}}"
+                "{{habitacionNumero}}"
               ]
             },
             "body": {
@@ -344,7 +344,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/habitaciones/{{habitacionId}}",
+              "raw": "{{baseUrl}}/api/v1/habitaciones/{{habitacionNumero}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -352,7 +352,7 @@
                 "api",
                 "v1",
                 "habitaciones",
-                "{{habitacionId}}"
+                "{{habitacionNumero}}"
               ]
             }
           },
@@ -379,7 +379,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/habitaciones/{{habitacionId}}",
+              "raw": "{{baseUrl}}/api/v1/habitaciones/{{habitacionNumero}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -387,7 +387,7 @@
                 "api",
                 "v1",
                 "habitaciones",
-                "{{habitacionId}}"
+                "{{habitacionNumero}}"
               ]
             }
           },
@@ -857,7 +857,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.00,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
             }
           ]
         },
@@ -1252,7 +1252,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"PriceSpecification\",\n    \"price\": 300.0,\n    \"priceCurrency\": \"USD\",\n    \"reservationId\": \"RES-1\",\n    \"totalMxn\": 5400.0\n}"
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"PriceSpecification\",\n    \"price\": 300.00,\n    \"priceCurrency\": \"USD\",\n    \"folioReserva\": \"RES-1\",\n    \"totalMxn\": 5400.00\n}"
             }
           ]
         },
@@ -1344,7 +1344,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"PriceSpecification\",\n    \"price\": 257.14,\n    \"priceCurrency\": \"EUR\",\n    \"reservationId\": \"RES-1\",\n    \"totalMxn\": 5400.0\n}"
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"PriceSpecification\",\n    \"price\": 257.14,\n    \"priceCurrency\": \"EUR\",\n    \"folioReserva\": \"RES-1\",\n    \"totalMxn\": 5400.00\n}"
             }
           ]
         },
@@ -1436,7 +1436,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"PriceSpecification\",\n    \"price\": 415.38,\n    \"priceCurrency\": \"CAD\",\n    \"reservationId\": \"RES-1\",\n    \"totalMxn\": 5400.0\n}"
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"PriceSpecification\",\n    \"price\": 415.38,\n    \"priceCurrency\": \"CAD\",\n    \"folioReserva\": \"RES-1\",\n    \"totalMxn\": 5400.00\n}"
             }
           ]
         },
@@ -1713,7 +1713,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationConfirmed\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CONFIRMADA\",\n    \"folioPago\": \"PAG-000001\",\n    \"monedaPago\": \"USD\",\n    \"montoPagado\": 300.0\n}"
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationConfirmed\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.00,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CONFIRMADA\",\n    \"folioPago\": \"PAG-000001\",\n    \"monedaPago\": \"USD\",\n    \"montoPagado\": 300.00\n}"
             }
           ]
         },
@@ -1925,7 +1925,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/2\",\n    \"reservationId\": \"RES-2\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-02-01\",\n    \"checkoutTime\": \"2027-02-03\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"201\",\n        \"name\": \"Habitación 201 · SUITE\"\n    },\n    \"totalPrice\": 7000.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/2\",\n    \"reservationId\": \"RES-2\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-02-01\",\n    \"checkoutTime\": \"2027-02-03\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"201\",\n        \"name\": \"Habitación 201 · SUITE\"\n    },\n    \"totalPrice\": 7000.00,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
             }
           ]
         },
@@ -2107,7 +2107,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/2\",\n    \"reservationId\": \"RES-2\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-02-01\",\n    \"checkoutTime\": \"2027-02-03\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"201\",\n        \"name\": \"Habitación 201 · SUITE\"\n    },\n    \"totalPrice\": 7000.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/2\",\n    \"reservationId\": \"RES-2\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-02-01\",\n    \"checkoutTime\": \"2027-02-03\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"201\",\n        \"name\": \"Habitación 201 · SUITE\"\n    },\n    \"totalPrice\": 7000.00,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
             }
           ]
         },
@@ -2212,7 +2212,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationConfirmed\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CONFIRMADA\",\n    \"folioPago\": \"PAG-000001\",\n    \"monedaPago\": \"USD\",\n    \"montoPagado\": 300.0,\n    \"folioFactura\": \"FAC-000001\"\n}"
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationConfirmed\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.00,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CONFIRMADA\",\n    \"folioPago\": \"PAG-000001\",\n    \"monedaPago\": \"USD\",\n    \"montoPagado\": 300.00,\n    \"folioFactura\": \"FAC-000001\"\n}"
             }
           ]
         },
@@ -2319,7 +2319,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/3\",\n    \"reservationId\": \"RES-3\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-02-01\",\n    \"checkoutTime\": \"2027-02-02\",\n    \"numAdults\": 1,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"101\",\n        \"name\": \"Habitación 101 · SENCILLA\"\n    },\n    \"totalPrice\": 1200.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/3\",\n    \"reservationId\": \"RES-3\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-02-01\",\n    \"checkoutTime\": \"2027-02-02\",\n    \"numAdults\": 1,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"101\",\n        \"name\": \"Habitación 101 · SENCILLA\"\n    },\n    \"totalPrice\": 1200.00,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
             }
           ]
         },
@@ -2424,7 +2424,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/3\",\n    \"reservationId\": \"RES-3\",\n    \"reservationStatus\": \"https://schema.org/ReservationConfirmed\",\n    \"checkinTime\": \"2027-02-01\",\n    \"checkoutTime\": \"2027-02-02\",\n    \"numAdults\": 1,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"101\",\n        \"name\": \"Habitación 101 · SENCILLA\"\n    },\n    \"totalPrice\": 1200.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CONFIRMADA\",\n    \"folioPago\": \"PAG-000002\",\n    \"monedaPago\": \"MXN\",\n    \"montoPagado\": 1200.0\n}"
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/3\",\n    \"reservationId\": \"RES-3\",\n    \"reservationStatus\": \"https://schema.org/ReservationConfirmed\",\n    \"checkinTime\": \"2027-02-01\",\n    \"checkoutTime\": \"2027-02-02\",\n    \"numAdults\": 1,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"101\",\n        \"name\": \"Habitación 101 · SENCILLA\"\n    },\n    \"totalPrice\": 1200.00,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CONFIRMADA\",\n    \"folioPago\": \"PAG-000002\",\n    \"monedaPago\": \"MXN\",\n    \"montoPagado\": 1200.00\n}"
             }
           ]
         },
@@ -2634,7 +2634,7 @@
                 }
               ],
               "cookie": [],
-              "body": "[\n    {\n        \"@context\": \"https://schema.org\",\n        \"@type\": \"HotelRoom\",\n        \"@id\": \"/api/v1/habitaciones/3\",\n        \"identifier\": \"201\",\n        \"name\": \"Habitación 201 · SUITE\",\n        \"occupancy\": {\n            \"@type\": \"QuantitativeValue\",\n            \"maxValue\": 4\n        },\n        \"offers\": {\n            \"@type\": \"Offer\",\n            \"price\": 3500.0,\n            \"priceCurrency\": \"MXN\"\n        },\n        \"tipoHabitacion\": \"SUITE\",\n        \"activa\": true\n    }\n]"
+              "body": "[\n    {\n        \"@context\": \"https://schema.org\",\n        \"@type\": \"HotelRoom\",\n        \"@id\": \"/api/v1/habitaciones/201\",\n        \"identifier\": \"201\",\n        \"name\": \"Habitación 201 · SUITE\",\n        \"occupancy\": {\n            \"@type\": \"QuantitativeValue\",\n            \"maxValue\": 4\n        },\n        \"offers\": {\n            \"@type\": \"Offer\",\n            \"price\": 3500.00,\n            \"priceCurrency\": \"MXN\"\n        },\n        \"tipoHabitacion\": \"SUITE\",\n        \"activa\": true\n    }\n]"
             }
           ]
         },
@@ -2713,7 +2713,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationCancelled\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CANCELADA\",\n    \"folioPago\": \"PAG-000001\",\n    \"monedaPago\": \"USD\",\n    \"montoPagado\": 300.0,\n    \"folioFactura\": \"FAC-000001\"\n}"
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationCancelled\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.00,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CANCELADA\",\n    \"folioPago\": \"PAG-000001\",\n    \"monedaPago\": \"USD\",\n    \"montoPagado\": 300.00,\n    \"folioFactura\": \"FAC-000001\"\n}"
             }
           ]
         },
@@ -2911,7 +2911,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/4\",\n    \"reservationId\": \"RES-4\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-01-17\",\n    \"checkoutTime\": \"2027-01-19\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 3600.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/4\",\n    \"reservationId\": \"RES-4\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-01-17\",\n    \"checkoutTime\": \"2027-01-19\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 3600.00,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
             }
           ]
         },
@@ -2989,7 +2989,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationCancelled\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CANCELADA\",\n    \"folioPago\": \"PAG-000001\",\n    \"monedaPago\": \"USD\",\n    \"montoPagado\": 300.0,\n    \"folioFactura\": \"FAC-000001\"\n}"
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationCancelled\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.00,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CANCELADA\",\n    \"folioPago\": \"PAG-000001\",\n    \"monedaPago\": \"USD\",\n    \"montoPagado\": 300.00,\n    \"folioFactura\": \"FAC-000001\"\n}"
             }
           ]
         },

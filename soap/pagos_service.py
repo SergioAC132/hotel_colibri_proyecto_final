@@ -3,7 +3,10 @@
 WSDL: http://localhost:8002/?wsdl
 """
 import logging
+import os
 import re
+import socket
+import sys
 import threading
 from decimal import Decimal as D, ROUND_HALF_UP
 
@@ -12,16 +15,56 @@ from spyne.error import Fault
 from spyne.protocol.soap import Soap11
 from spyne.server.wsgi import WsgiApplication
 
-from wsgiref.simple_server import make_server
+from wsgiref.simple_server import make_server, WSGIServer, WSGIRequestHandler
 
 PUERTO = 8002
 TNS = 'http://hotelcolibri.mx/pagos'
 
+# Logs: consola + soap/logs/pagos.log (propio) + logs/hotel_colibri.log (global, compartido)
+_AQUI = os.path.dirname(os.path.abspath(__file__))
+LOG_DIR = os.path.join(_AQUI, 'logs')
+LOG_GLOBAL_DIR = os.path.join(os.path.dirname(_AQUI), 'logs')
+os.makedirs(LOG_DIR, exist_ok=True)
+os.makedirs(LOG_GLOBAL_DIR, exist_ok=True)
 logging.basicConfig(level=logging.INFO,
-                    format='%(asctime)s [pagos] %(message)s')
+                    format='%(asctime)s [pagos] %(levelname)-5s %(message)s',
+                    handlers=[logging.StreamHandler(),
+                              logging.FileHandler(os.path.join(LOG_DIR, 'pagos.log'),
+                                                  encoding='utf-8'),
+                              logging.FileHandler(os.path.join(LOG_GLOBAL_DIR, 'hotel_colibri.log'),
+                                                  encoding='utf-8')])
 log = logging.getLogger('pagos')
 
-MONEDAS = ('MXN', 'USD', 'EUR', 'CAD')
+
+class LoggingRequestHandler(WSGIRequestHandler):
+    """Envia el log de accesos HTTP de wsgiref al logger (no solo a stderr)."""
+
+    def log_message(self, format, *args):
+        log.info('%s - %s', self.address_string(), format % args)
+
+
+class ServidorExclusivo(WSGIServer):
+    """Servidor que no comparte su puerto: si el servicio ya esta corriendo, no arranca otra copia.
+
+    En Windows, SO_REUSEADDR (que wsgiref activa por omision) deja que dos procesos escuchen el
+    mismo puerto y las peticiones caen en cualquiera de los dos; con pagos en memoria, cada copia
+    tendria pagos distintos. SO_EXCLUSIVEADDRUSE lo impide. En macOS/Linux SO_REUSEADDR no permite
+    dos servidores en el mismo puerto, asi que se conserva para poder reiniciar de inmediato.
+    """
+    allow_reuse_address = os.name != 'nt'
+
+    def server_bind(self):
+        if os.name == 'nt':
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+# Monedas aceptadas para cobro: codigo ISO 4217 -> nombre
+MONEDAS = {
+    'MXN': 'Peso mexicano',
+    'USD': 'Dolar estadounidense',
+    'EUR': 'Euro',
+    'CAD': 'Dolar canadiense',
+}
 
 TOKEN_APROBADA = 'tok_aprobada'
 TOKEN_FONDOS_INSUFICIENTES = 'tok_fondos_insuficientes'
@@ -222,7 +265,13 @@ application = Application([PagosService], TNS,
 wsgi_application = WsgiApplication(application)
 
 if __name__ == '__main__':
-    server = make_server('0.0.0.0', PUERTO, wsgi_application)
-    print(f'Servicio Pagos escuchando en http://127.0.0.1:{PUERTO}')
-    print(f'El WSDL esta disponible en http://localhost:{PUERTO}/?wsdl')
+    try:
+        server = make_server('0.0.0.0', PUERTO, wsgi_application,
+                             server_class=ServidorExclusivo, handler_class=LoggingRequestHandler)
+    except OSError:
+        log.error('El puerto %s ya esta en uso: probablemente el servicio de pagos ya esta '
+                  'corriendo. Cierre la otra copia antes de arrancar esta.', PUERTO)
+        sys.exit(1)
+    log.info('Servicio Pagos escuchando en http://127.0.0.1:%s', PUERTO)
+    log.info('El WSDL esta disponible en http://localhost:%s/?wsdl', PUERTO)
     server.serve_forever()

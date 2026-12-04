@@ -46,30 +46,26 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     static final String TIPO_BASE = "https://hotelcolibri.mx/problemas/";
 
-    /** Codigos de fault de los servicios externos y su estado HTTP equivalente. */
+    /**
+     * Codigos de fault de los servicios externos y su estado HTTP equivalente (tabla 6.5 del enunciado).
+     * Cualquier otro fault (MontoInvalido, PagoInexistente, PagoYaReembolsado, PagoNoFacturable, ...)
+     * se considera inesperado y se responde con 502.
+     */
     private static final Map<String, HttpStatus> ESTADO_POR_FAULT = Map.of(
             "Client.MonedaNoSoportada", HttpStatus.BAD_REQUEST,
             "Client.RfcInvalido", HttpStatus.BAD_REQUEST,
-            "Client.MontoInvalido", HttpStatus.BAD_REQUEST,
             "Client.PagoRechazado", HttpStatus.UNPROCESSABLE_CONTENT,
             "Client.TokenInvalido", HttpStatus.UNPROCESSABLE_CONTENT,
             "Client.PagoDuplicado", HttpStatus.CONFLICT,
-            "Client.FacturaDuplicada", HttpStatus.CONFLICT,
-            "Client.PagoYaReembolsado", HttpStatus.CONFLICT,
-            "Client.PagoNoFacturable", HttpStatus.CONFLICT);
-            // Client.PagoInexistente no se mapea a proposito: la API solo envia folios que ella guardo,
-            // asi que si Pagos no lo reconoce es una inconsistencia del servicio externo -> 502.
+            "Client.FacturaDuplicada", HttpStatus.CONFLICT);
 
     private static final Map<String, String> TITULO_POR_FAULT = Map.of(
             "Client.MonedaNoSoportada", "Moneda no soportada",
             "Client.RfcInvalido", "RFC inválido",
-            "Client.MontoInvalido", "Monto inválido",
             "Client.PagoRechazado", "Pago rechazado",
             "Client.TokenInvalido", "Tarjeta inválida",
             "Client.PagoDuplicado", "Pago duplicado",
-            "Client.FacturaDuplicada", "Factura duplicada",
-            "Client.PagoYaReembolsado", "Pago ya reembolsado",
-            "Client.PagoNoFacturable", "Pago no facturable");
+            "Client.FacturaDuplicada", "Factura duplicada");
 
     // ------------------------------------------------------------------ negocio
 

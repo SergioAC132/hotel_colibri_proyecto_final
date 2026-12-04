@@ -62,22 +62,23 @@ public class HabitacionController {
         return service.disponibles(entrada, salida, huespedes);
     }
 
-    @GetMapping("/{id}")
-    @Operation(summary = "Consultar una habitación por id")
-    public HabitacionResponse obtener(@PathVariable Long id) {
-        return service.obtener(id);
+    @GetMapping("/{numero}")
+    @Operation(summary = "Consultar una habitación por su número")
+    public HabitacionResponse obtener(@Parameter(example = "102") @PathVariable String numero) {
+        return service.obtener(numero);
     }
 
-    @PutMapping("/{id}")
-    @Operation(summary = "Actualizar tipo, capacidad, precio por noche y estado activo")
-    public HabitacionResponse actualizar(@PathVariable Long id, @Valid @RequestBody HabitacionUpdateRequest req) {
-        return service.actualizar(id, req);
+    @PutMapping("/{numero}")
+    @Operation(summary = "Actualizar tipo, capacidad, precio por noche y estado activo (el número no cambia)")
+    public HabitacionResponse actualizar(@Parameter(example = "102") @PathVariable String numero,
+                                         @Valid @RequestBody HabitacionUpdateRequest req) {
+        return service.actualizar(numero, req);
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{numero}")
     @Operation(summary = "Dar de baja una habitación (baja lógica: activa=false)")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        service.darDeBaja(id);
+    public ResponseEntity<Void> eliminar(@Parameter(example = "102") @PathVariable String numero) {
+        service.darDeBaja(numero);
         return ResponseEntity.noContent().build();
     }
 }

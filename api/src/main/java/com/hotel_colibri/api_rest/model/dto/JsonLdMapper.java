@@ -19,7 +19,7 @@ public final class JsonLdMapper {
 
     public static HabitacionResponse habitacion(Habitacion h) {
         return new HabitacionResponse(
-                CONTEXTO, "HotelRoom", "/api/v1/habitaciones/" + h.getId(),
+                CONTEXTO, "HotelRoom", "/api/v1/habitaciones/" + h.getNumero(),
                 h.getNumero(),
                 nombreHabitacion(h),
                 new HabitacionResponse.Occupancy("QuantitativeValue", h.getCapacidad()),
