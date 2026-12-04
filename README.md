@@ -16,9 +16,9 @@ API REST del hotel  :8080   Java 21 · Spring Boot · MySQL
 
 ## Integrantes
 
-- Angel De Granda
-- Sergio Alvarado
-- Fernanda León
+- Angel David De Granda Santos
+- Sergio Alvarado Carrasco
+- María Fernanda León Díaz
 
 ## Estructura del repositorio
 
