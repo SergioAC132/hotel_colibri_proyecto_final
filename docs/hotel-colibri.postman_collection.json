@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Hotel Colibrí – API REST (Avance 1)",
-    "description": "Requiere la API en {{baseUrl}} y el servicio de divisas (soap/divisas_service.py, puerto 8001). Ejecutar las carpetas en orden con la base recién creada (seed: habitaciones 101, 102, 201 y huésped 1 Ana Torres).",
+    "name": "Hotel Colibrí – API REST",
+    "description": "Requiere la API en {{baseUrl}} y los dos servicios SOAP: divisas (soap/divisas_service.py, puerto 8001) y pagos (soap/pagos_service.py, puerto 8002). Ejecutar las carpetas en orden con la base recién creada (seed: habitaciones 101, 102, 201 y huésped 1 Ana Torres) y el servicio de pagos recién arrancado. Para el caso 18, detener antes el servicio de divisas. Cada caso de la sección 8 tiene guardada su respuesta como ejemplo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -20,6 +20,22 @@
     {
       "key": "huespedId",
       "value": ""
+    },
+    {
+      "key": "otraReservaId",
+      "value": "2"
+    },
+    {
+      "key": "reservaPagadaId",
+      "value": "3"
+    },
+    {
+      "key": "folioPago",
+      "value": "PAG-000001"
+    },
+    {
+      "key": "pagosUrl",
+      "value": "http://localhost:8002"
     }
   ],
   "item": [
@@ -694,6 +710,46 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "Caso 1 – Listar divisas",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/divisas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "divisas"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "25"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n    \"MXN\",\n    \"USD\",\n    \"EUR\",\n    \"CAD\"\n]"
+            }
           ]
         },
         {
@@ -746,6 +802,63 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "Caso 2 – Crear reserva 102, 2 huéspedes, 15-18 ene 2027",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"huespedId\": 1,\n  \"numeroHabitacion\": \"102\",\n  \"fechaEntrada\": \"2027-01-15\",\n  \"fechaSalida\": \"2027-01-18\",\n  \"numeroHuespedes\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Location",
+                  "value": "/api/v1/reservas/1"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
+            }
           ]
         },
         {
@@ -793,6 +906,59 @@
                   "pm.test(\"ProblemDetail\", () => { const j = pm.response.json(); pm.expect(j).to.include.keys(\"type\", \"title\", \"status\", \"detail\", \"instance\"); });"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 3 – Reserva traslapada 102, 17-19 ene 2027 (409)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"huespedId\": 1,\n  \"numeroHabitacion\": \"102\",\n  \"fechaEntrada\": \"2027-01-17\",\n  \"fechaSalida\": \"2027-01-19\",\n  \"numeroHuespedes\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"detail\": \"La habitación 102 ya está reservada en parte del periodo 2027-01-17 a 2027-01-19.\",\n    \"instance\": \"/api/v1/reservas\",\n    \"status\": 409,\n    \"title\": \"Habitación no disponible\",\n    \"type\": \"https://hotelcolibri.mx/problemas/traslape-reserva\"\n}"
             }
           ]
         },
@@ -842,6 +1008,59 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "Caso 4 – Salida antes que entrada (400)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"huespedId\": 1,\n  \"numeroHabitacion\": \"102\",\n  \"fechaEntrada\": \"2027-02-10\",\n  \"fechaSalida\": \"2027-02-08\",\n  \"numeroHuespedes\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"detail\": \"La fecha de salida debe ser posterior a la fecha de entrada.\",\n    \"instance\": \"/api/v1/reservas\",\n    \"status\": 400,\n    \"title\": \"Fechas inválidas\",\n    \"type\": \"https://hotelcolibri.mx/problemas/fechas-invalidas\"\n}"
+            }
           ]
         },
         {
@@ -890,6 +1109,59 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "Caso 5 – 4 huéspedes en la 102 (422)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"huespedId\": 1,\n  \"numeroHabitacion\": \"102\",\n  \"fechaEntrada\": \"2027-03-01\",\n  \"fechaSalida\": \"2027-03-03\",\n  \"numeroHuespedes\": 4\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"detail\": \"La habitación 102 admite máximo 2 huésped(es); se solicitaron 4.\",\n    \"instance\": \"/api/v1/reservas\",\n    \"status\": 422,\n    \"title\": \"Capacidad excedida\",\n    \"type\": \"https://hotelcolibri.mx/problemas/capacidad-excedida\"\n}"
+            }
           ]
         },
         {
@@ -933,6 +1205,54 @@
                   "pm.test(\"USD = 300.00\", () => { pm.expect(j.priceCurrency).to.eql(\"USD\"); pm.expect(Number(j.price).toFixed(2)).to.eql(\"300.00\"); });"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 6a – Cotizar en USD (300.00)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/cotizacion?moneda=USD",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{reservaId}}",
+                    "cotizacion"
+                  ],
+                  "query": [
+                    {
+                      "key": "moneda",
+                      "value": "USD"
+                    }
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "142"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"PriceSpecification\",\n    \"price\": 300.0,\n    \"priceCurrency\": \"USD\",\n    \"reservationId\": \"RES-1\",\n    \"totalMxn\": 5400.0\n}"
             }
           ]
         },
@@ -978,6 +1298,54 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "Caso 6b – Cotizar en EUR (257.14)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/cotizacion?moneda=EUR",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{reservaId}}",
+                    "cotizacion"
+                  ],
+                  "query": [
+                    {
+                      "key": "moneda",
+                      "value": "EUR"
+                    }
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "142"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"PriceSpecification\",\n    \"price\": 257.14,\n    \"priceCurrency\": \"EUR\",\n    \"reservationId\": \"RES-1\",\n    \"totalMxn\": 5400.0\n}"
+            }
           ]
         },
         {
@@ -1022,6 +1390,54 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "Caso 6c – Cotizar en CAD (415.38)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/cotizacion?moneda=CAD",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{reservaId}}",
+                    "cotizacion"
+                  ],
+                  "query": [
+                    {
+                      "key": "moneda",
+                      "value": "CAD"
+                    }
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "142"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"PriceSpecification\",\n    \"price\": 415.38,\n    \"priceCurrency\": \"CAD\",\n    \"reservationId\": \"RES-1\",\n    \"totalMxn\": 5400.0\n}"
+            }
           ]
         },
         {
@@ -1064,6 +1480,1056 @@
                   "pm.test(\"ProblemDetail\", () => { const j = pm.response.json(); pm.expect(j).to.include.keys(\"type\", \"title\", \"status\", \"detail\", \"instance\"); });"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 7 – Cotizar en JPY (400)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/cotizacion?moneda=JPY",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{reservaId}}",
+                    "cotizacion"
+                  ],
+                  "query": [
+                    {
+                      "key": "moneda",
+                      "value": "JPY"
+                    }
+                  ]
+                }
+              },
+              "status": "",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"detail\": \"La moneda \\\"JPY\\\" no esta soportada. Monedas validas: MXN, USD, EUR, CAD\",\n    \"instance\": \"/api/v1/reservas/1/cotizacion\",\n    \"status\": 400,\n    \"title\": \"Moneda no soportada\",\n    \"type\": \"https://hotelcolibri.mx/problemas/moneda-no-soportada\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Caso 8 – Registrar llegada de reserva pendiente (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/llegada",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{reservaId}}",
+                "llegada"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"ProblemDetail\", () => { const j = pm.response.json(); pm.expect(j).to.include.keys(\"type\", \"title\", \"status\", \"detail\", \"instance\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 8 – Registrar llegada de reserva pendiente (409)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/llegada",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{reservaId}}",
+                    "llegada"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"detail\": \"No se puede registrar la llegada de la reserva RES-1 porque está PENDIENTE.\",\n    \"instance\": \"/api/v1/reservas/1/llegada\",\n    \"status\": 409,\n    \"title\": \"Transición de estado inválida\",\n    \"type\": \"https://hotelcolibri.mx/problemas/transicion-estado-invalida\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Caso 9 – Pagar en USD con tok_aprobada (CONFIRMADA)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/pago",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{reservaId}}",
+                "pago"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"moneda\": \"USD\",\n  \"tokenTarjeta\": \"tok_aprobada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"CONFIRMADA, folio y 300.00 USD\", () => { pm.expect(j.estadoHotel).to.eql(\"CONFIRMADA\"); pm.expect(j.folioPago).to.match(/^PAG-\\d{6}$/); pm.expect(j.monedaPago).to.eql(\"USD\"); pm.expect(Number(j.montoPagado).toFixed(2)).to.eql(\"300.00\"); });",
+                  "pm.collectionVariables.set(\"folioPago\", j.folioPago);"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 9 – Pagar en USD con tok_aprobada (CONFIRMADA)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/pago",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{reservaId}}",
+                    "pago"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"moneda\": \"USD\",\n  \"tokenTarjeta\": \"tok_aprobada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "561"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationConfirmed\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CONFIRMADA\",\n    \"folioPago\": \"PAG-000001\",\n    \"monedaPago\": \"USD\",\n    \"montoPagado\": 300.0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Caso 10 – Pagar otra vez la misma reserva (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/pago",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{reservaId}}",
+                "pago"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"moneda\": \"USD\",\n  \"tokenTarjeta\": \"tok_aprobada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"ProblemDetail\", () => { const j = pm.response.json(); pm.expect(j).to.include.keys(\"type\", \"title\", \"status\", \"detail\", \"instance\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 10 – Pagar otra vez la misma reserva (409)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/pago",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{reservaId}}",
+                    "pago"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"moneda\": \"USD\",\n  \"tokenTarjeta\": \"tok_aprobada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"detail\": \"No se puede pagar la reserva RES-1 porque está CONFIRMADA.\",\n    \"instance\": \"/api/v1/reservas/1/pago\",\n    \"status\": 409,\n    \"title\": \"Transición de estado inválida\",\n    \"type\": \"https://hotelcolibri.mx/problemas/transicion-estado-invalida\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Caso 11a – Crear otra reserva 201, 1-3 feb 2027",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"huespedId\": 1,\n  \"numeroHabitacion\": \"201\",\n  \"fechaEntrada\": \"2027-02-01\",\n  \"fechaSalida\": \"2027-02-03\",\n  \"numeroHuespedes\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const loc = pm.response.headers.get(\"Location\");",
+                  "pm.test(\"Location presente\", () => pm.expect(loc).to.match(/\\/\\d+$/));",
+                  "if (loc) { pm.collectionVariables.set(\"otraReservaId\", loc.split(\"/\").pop()); }"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 11a – Crear otra reserva 201, 1-3 feb 2027",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"huespedId\": 1,\n  \"numeroHabitacion\": \"201\",\n  \"fechaEntrada\": \"2027-02-01\",\n  \"fechaSalida\": \"2027-02-03\",\n  \"numeroHuespedes\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Location",
+                  "value": "/api/v1/reservas/2"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/2\",\n    \"reservationId\": \"RES-2\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-02-01\",\n    \"checkoutTime\": \"2027-02-03\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"201\",\n        \"name\": \"Habitación 201 · SUITE\"\n    },\n    \"totalPrice\": 7000.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Caso 11 – Pagar otra reserva con tok_fondos_insuficientes (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{otraReservaId}}/pago",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{otraReservaId}}",
+                "pago"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"moneda\": \"MXN\",\n  \"tokenTarjeta\": \"tok_fondos_insuficientes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"ProblemDetail\", () => { const j = pm.response.json(); pm.expect(j).to.include.keys(\"type\", \"title\", \"status\", \"detail\", \"instance\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 11 – Pagar otra reserva con tok_fondos_insuficientes (422)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{otraReservaId}}/pago",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{otraReservaId}}",
+                    "pago"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"moneda\": \"MXN\",\n  \"tokenTarjeta\": \"tok_fondos_insuficientes\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"detail\": \"El pago fue rechazado por el banco emisor: fondos insuficientes\",\n    \"instance\": \"/api/v1/reservas/2/pago\",\n    \"status\": 422,\n    \"title\": \"Pago rechazado\",\n    \"type\": \"https://hotelcolibri.mx/problemas/pago-rechazado\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Caso 11b – La otra reserva sigue PENDIENTE",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{otraReservaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{otraReservaId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sigue PENDIENTE\", () => pm.expect(pm.response.json().estadoHotel).to.eql(\"PENDIENTE\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 11b – La otra reserva sigue PENDIENTE",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{otraReservaId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{otraReservaId}}"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "493"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/2\",\n    \"reservationId\": \"RES-2\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-02-01\",\n    \"checkoutTime\": \"2027-02-03\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"201\",\n        \"name\": \"Habitación 201 · SUITE\"\n    },\n    \"totalPrice\": 7000.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Caso 12 – Facturar con RFC XAXX010101000 (folio de factura)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/factura",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{reservaId}}",
+                "factura"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rfc\": \"XAXX010101000\",\n  \"razonSocial\": \"Público en general\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 o 201\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "pm.test(\"Folio de factura\", () => pm.expect(pm.response.json().folioFactura).to.match(/^FAC-\\d{6}$/));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 12 – Facturar con RFC XAXX010101000 (folio de factura)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/factura",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{reservaId}}",
+                    "factura"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rfc\": \"XAXX010101000\",\n  \"razonSocial\": \"Público en general\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "589"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationConfirmed\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CONFIRMADA\",\n    \"folioPago\": \"PAG-000001\",\n    \"monedaPago\": \"USD\",\n    \"montoPagado\": 300.0,\n    \"folioFactura\": \"FAC-000001\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Caso 13a – Crear otra reserva 101, 1-2 feb 2027",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"huespedId\": 1,\n  \"numeroHabitacion\": \"101\",\n  \"fechaEntrada\": \"2027-02-01\",\n  \"fechaSalida\": \"2027-02-02\",\n  \"numeroHuespedes\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const loc = pm.response.headers.get(\"Location\");",
+                  "pm.test(\"Location presente\", () => pm.expect(loc).to.match(/\\/\\d+$/));",
+                  "if (loc) { pm.collectionVariables.set(\"reservaPagadaId\", loc.split(\"/\").pop()); }"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 13a – Crear otra reserva 101, 1-2 feb 2027",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"huespedId\": 1,\n  \"numeroHabitacion\": \"101\",\n  \"fechaEntrada\": \"2027-02-01\",\n  \"fechaSalida\": \"2027-02-02\",\n  \"numeroHuespedes\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Location",
+                  "value": "/api/v1/reservas/3"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/3\",\n    \"reservationId\": \"RES-3\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-02-01\",\n    \"checkoutTime\": \"2027-02-02\",\n    \"numAdults\": 1,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"101\",\n        \"name\": \"Habitación 101 · SENCILLA\"\n    },\n    \"totalPrice\": 1200.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Caso 13b – Pagar la otra reserva con tok_aprobada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{reservaPagadaId}}/pago",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{reservaPagadaId}}",
+                "pago"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"moneda\": \"MXN\",\n  \"tokenTarjeta\": \"tok_aprobada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"CONFIRMADA\", () => pm.expect(pm.response.json().estadoHotel).to.eql(\"CONFIRMADA\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 13b – Pagar la otra reserva con tok_aprobada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{reservaPagadaId}}/pago",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{reservaPagadaId}}",
+                    "pago"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"moneda\": \"MXN\",\n  \"tokenTarjeta\": \"tok_aprobada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "565"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/3\",\n    \"reservationId\": \"RES-3\",\n    \"reservationStatus\": \"https://schema.org/ReservationConfirmed\",\n    \"checkinTime\": \"2027-02-01\",\n    \"checkoutTime\": \"2027-02-02\",\n    \"numAdults\": 1,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"101\",\n        \"name\": \"Habitación 101 · SENCILLA\"\n    },\n    \"totalPrice\": 1200.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CONFIRMADA\",\n    \"folioPago\": \"PAG-000002\",\n    \"monedaPago\": \"MXN\",\n    \"montoPagado\": 1200.0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Caso 13 – Facturar con RFC inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{reservaPagadaId}}/factura",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{reservaPagadaId}}",
+                "factura"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rfc\": \"RFC-MAL\",\n  \"razonSocial\": \"Público en general\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"ProblemDetail\", () => { const j = pm.response.json(); pm.expect(j).to.include.keys(\"type\", \"title\", \"status\", \"detail\", \"instance\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 13 – Facturar con RFC inválido (400)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{reservaPagadaId}}/factura",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{reservaPagadaId}}",
+                    "factura"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rfc\": \"RFC-MAL\",\n  \"razonSocial\": \"Público en general\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"detail\": \"El RFC \\\"RFC-MAL\\\" no tiene un formato valido\",\n    \"instance\": \"/api/v1/reservas/3/factura\",\n    \"status\": 400,\n    \"title\": \"RFC inválido\",\n    \"type\": \"https://hotelcolibri.mx/problemas/rfc-invalido\"\n}"
             }
           ]
         },
@@ -1115,6 +2581,338 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "Caso 14 – Disponibles 15-18 ene 2027 para 2 (sin la 102)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/habitaciones/disponibles?entrada=2027-01-15&salida=2027-01-18&huespedes=2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "habitaciones",
+                    "disponibles"
+                  ],
+                  "query": [
+                    {
+                      "key": "entrada",
+                      "value": "2027-01-15"
+                    },
+                    {
+                      "key": "salida",
+                      "value": "2027-01-18"
+                    },
+                    {
+                      "key": "huespedes",
+                      "value": "2"
+                    }
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "298"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n    {\n        \"@context\": \"https://schema.org\",\n        \"@type\": \"HotelRoom\",\n        \"@id\": \"/api/v1/habitaciones/3\",\n        \"identifier\": \"201\",\n        \"name\": \"Habitación 201 · SUITE\",\n        \"occupancy\": {\n            \"@type\": \"QuantitativeValue\",\n            \"maxValue\": 4\n        },\n        \"offers\": {\n            \"@type\": \"Offer\",\n            \"price\": 3500.0,\n            \"priceCurrency\": \"MXN\"\n        },\n        \"tipoHabitacion\": \"SUITE\",\n        \"activa\": true\n    }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Caso 15 – Cancelar reserva confirmada (CANCELADA)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/cancelacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{reservaId}}",
+                "cancelacion"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"CANCELADA\", () => pm.expect(pm.response.json().estadoHotel).to.eql(\"CANCELADA\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 15 – Cancelar reserva confirmada (CANCELADA)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/cancelacion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{reservaId}}",
+                    "cancelacion"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "588"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationCancelled\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CANCELADA\",\n    \"folioPago\": \"PAG-000001\",\n    \"monedaPago\": \"USD\",\n    \"montoPagado\": 300.0,\n    \"folioFactura\": \"FAC-000001\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Caso 15b – Verificar reembolso en el servicio de pagos (SOAP consultarPago)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{pagosUrl}}/",
+              "host": [
+                "{{pagosUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:pag=\"http://hotelcolibri.mx/pagos\">\n  <soapenv:Body>\n    <pag:consultarPago>\n      <pag:folioPago>{{folioPago}}</pag:folioPago>\n    </pag:consultarPago>\n  </soapenv:Body>\n</soapenv:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Pago REEMBOLSADO\", () => pm.expect(pm.response.text()).to.include(\"REEMBOLSADO\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 15b – Verificar reembolso en el servicio de pagos (SOAP consultarPago)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "text/xml; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{pagosUrl}}/",
+                  "host": [
+                    "{{pagosUrl}}"
+                  ],
+                  "path": [
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:pag=\"http://hotelcolibri.mx/pagos\">\n  <soapenv:Body>\n    <pag:consultarPago>\n      <pag:folioPago>{{folioPago}}</pag:folioPago>\n    </pag:consultarPago>\n  </soapenv:Body>\n</soapenv:Envelope>",
+                  "options": {
+                    "raw": {
+                      "language": "xml"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "xml",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "WSGIServer/0.2 CPython/3.11.9"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "text/xml; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "331"
+                }
+              ],
+              "cookie": [],
+              "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://hotelcolibri.mx/pagos\"><soap11env:Body><tns:consultarPagoResponse><tns:consultarPagoResult>REEMBOLSADO</tns:consultarPagoResult></tns:consultarPagoResponse></soap11env:Body></soap11env:Envelope>"
+            }
+          ]
+        },
+        {
+          "name": "Caso 16 – Repetir el caso 3 tras la cancelación (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"huespedId\": 1,\n  \"numeroHabitacion\": \"102\",\n  \"fechaEntrada\": \"2027-01-17\",\n  \"fechaSalida\": \"2027-01-19\",\n  \"numeroHuespedes\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"PENDIENTE\", () => pm.expect(pm.response.json().estadoHotel).to.eql(\"PENDIENTE\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 16 – Repetir el caso 3 tras la cancelación (201)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"huespedId\": 1,\n  \"numeroHabitacion\": \"102\",\n  \"fechaEntrada\": \"2027-01-17\",\n  \"fechaSalida\": \"2027-01-19\",\n  \"numeroHuespedes\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Location",
+                  "value": "/api/v1/reservas/4"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/4\",\n    \"reservationId\": \"RES-4\",\n    \"reservationStatus\": \"https://schema.org/ReservationPending\",\n    \"checkinTime\": \"2027-01-17\",\n    \"checkoutTime\": \"2027-01-19\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 3600.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"PENDIENTE\"\n}"
+            }
           ]
         },
         {
@@ -1148,9 +2946,50 @@
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test(\"JSON-LD LodgingReservation\", () => { pm.expect(j[\"@context\"]).to.eql(\"https://schema.org\"); pm.expect(j[\"@type\"]).to.eql(\"LodgingReservation\"); pm.expect(j.reservationStatus).to.eql(\"https://schema.org/ReservationPending\"); });"
+                  "pm.test(\"JSON-LD LodgingReservation\", () => { pm.expect(j[\"@context\"]).to.eql(\"https://schema.org\"); pm.expect(j[\"@type\"]).to.eql(\"LodgingReservation\"); pm.expect(j.reservationStatus).to.eql(\"https://schema.org/ReservationCancelled\"); });"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 17 – Consultar reserva (JSON-LD)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{reservaId}}"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "588"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"LodgingReservation\",\n    \"@id\": \"/api/v1/reservas/1\",\n    \"reservationId\": \"RES-1\",\n    \"reservationStatus\": \"https://schema.org/ReservationCancelled\",\n    \"checkinTime\": \"2027-01-15\",\n    \"checkoutTime\": \"2027-01-18\",\n    \"numAdults\": 2,\n    \"underName\": {\n        \"@type\": \"Person\",\n        \"identifier\": 1,\n        \"name\": \"Ana Torres\",\n        \"email\": \"ana@correo.mx\"\n    },\n    \"reservationFor\": {\n        \"@type\": \"HotelRoom\",\n        \"identifier\": \"102\",\n        \"name\": \"Habitación 102 · DOBLE\"\n    },\n    \"totalPrice\": 5400.0,\n    \"priceCurrency\": \"MXN\",\n    \"estadoHotel\": \"CANCELADA\",\n    \"folioPago\": \"PAG-000001\",\n    \"monedaPago\": \"USD\",\n    \"montoPagado\": 300.0,\n    \"folioFactura\": \"FAC-000001\"\n}"
             }
           ]
         },
@@ -1196,6 +3035,55 @@
                   "pm.test(\"Mensaje de fachada\", () => pm.expect(pm.response.json().detail).to.eql(\"El servicio de divisas no está disponible. Intente más tarde.\"));"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "Caso 18 – Cotizar con divisas apagado (503)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/reservas/{{reservaId}}/cotizacion?moneda=USD",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "reservas",
+                    "{{reservaId}}",
+                    "cotizacion"
+                  ],
+                  "query": [
+                    {
+                      "key": "moneda",
+                      "value": "USD"
+                    }
+                  ]
+                },
+                "description": "Antes de enviar, detener soap/divisas_service.py (Ctrl+C)."
+              },
+              "status": "",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"detail\": \"El servicio de divisas no está disponible. Intente más tarde.\",\n    \"instance\": \"/api/v1/reservas/1/cotizacion\",\n    \"status\": 503,\n    \"title\": \"Servicio no disponible\",\n    \"type\": \"https://hotelcolibri.mx/problemas/servicio-no-disponible\"\n}"
             }
           ]
         }
